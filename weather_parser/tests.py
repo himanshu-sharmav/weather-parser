@@ -130,8 +130,6 @@ class DataSourceModelTest(TestCase):
 class WeatherRecordPropertyTests(HypothesisTestCase):
     """Property-based tests for WeatherRecord model."""
     
-    # Feature: uk-weather-api, Property 5: Data Validation and Storage
-    # Validates: Requirements 2.1, 2.2
     @settings(max_examples=100, deadline=None)
     @given(
         region=st.text(min_size=1, max_size=100, alphabet=st.characters(blacklist_categories=('Cs',))),
@@ -144,10 +142,7 @@ class WeatherRecordPropertyTests(HypothesisTestCase):
         )
     )
     def test_property_valid_records_are_stored(self, region, parameter_type, year, month, value):
-        """
-        Property: For any valid weather record with all required fields,
-        the database should successfully store the record.
-        """
+        """Test that valid weather records are stored correctly."""
         try:
             record = WeatherRecord.objects.create(
                 region=region,
@@ -172,18 +167,13 @@ class WeatherRecordPropertyTests(HypothesisTestCase):
             # If it fails, it should be due to validation, not a crash
             self.assertIsInstance(e, (ValidationError, IntegrityError, ValueError))
     
-    # Feature: uk-weather-api, Property 5: Data Validation and Storage (Invalid Records)
-    # Validates: Requirements 2.1, 2.2
     @settings(max_examples=100, deadline=None)
     @given(
         year=st.integers(min_value=-1000, max_value=3000).filter(lambda x: x < 1800 or x > 2100),
         month=st.integers(min_value=-10, max_value=20).filter(lambda x: x < 0 or x > 12),
     )
     def test_property_invalid_records_are_rejected(self, year, month):
-        """
-        Property: For any record with invalid field values (out of range),
-        the database should reject it with a validation error.
-        """
+        """Test that invalid records are rejected with validation errors."""
         with self.assertRaises((ValidationError, IntegrityError, ValueError)):
             record = WeatherRecord(
                 region='Test',
@@ -198,8 +188,6 @@ class WeatherRecordPropertyTests(HypothesisTestCase):
 class WeatherRecordUpsertPropertyTests(HypothesisTestCase):
     """Property-based tests for upsert behavior."""
     
-    # Feature: uk-weather-api, Property 6: Upsert Idempotence
-    # Validates: Requirements 2.3
     @settings(max_examples=100, deadline=None)
     @given(
         region=st.text(min_size=1, max_size=50, alphabet=st.characters(blacklist_categories=('Cs',))),
@@ -210,10 +198,7 @@ class WeatherRecordUpsertPropertyTests(HypothesisTestCase):
         value2=st.decimals(min_value=-50, max_value=50, places=2, allow_nan=False, allow_infinity=False),
     )
     def test_property_upsert_idempotence(self, region, parameter_type, year, month, value1, value2):
-        """
-        Property: For any weather record, inserting it twice should result
-        in exactly one record in the database with the updated values.
-        """
+        """Test that upserting the same record twice updates values correctly."""
         # First insert
         record1, created1 = WeatherRecord.objects.update_or_create(
             region=region,
@@ -252,8 +237,6 @@ class WeatherRecordUpsertPropertyTests(HypothesisTestCase):
 class WeatherRecordPersistencePropertyTests(HypothesisTestCase):
     """Property-based tests for persistence."""
     
-    # Feature: uk-weather-api, Property 8: Persistence Round Trip
-    # Validates: Requirements 2.5
     @settings(max_examples=100, deadline=None)
     @given(
         region=st.text(min_size=1, max_size=50, alphabet=st.characters(blacklist_categories=('Cs',))),
@@ -266,11 +249,7 @@ class WeatherRecordPersistencePropertyTests(HypothesisTestCase):
         )
     )
     def test_property_persistence_round_trip(self, region, parameter_type, year, month, value):
-        """
-        Property: For any valid weather record, saving it to the database
-        and then querying for it should return an equivalent record with
-        all fields preserved.
-        """
+        """Test that records can be saved and retrieved with all fields preserved."""
         # Save record
         original = WeatherRecord.objects.create(
             region=region,
@@ -370,8 +349,6 @@ Monthly maximum temperature
 class MetOfficeParserPropertyTests(HypothesisTestCase):
     """Property-based tests for MetOfficeParser."""
     
-    # Feature: uk-weather-api, Property 2: Complete Data Extraction
-    # Validates: Requirements 1.2, 1.4
     @settings(max_examples=100, deadline=None)
     @given(
         year=st.integers(min_value=1900, max_value=2050),
@@ -385,10 +362,7 @@ class MetOfficeParserPropertyTests(HypothesisTestCase):
         )
     )
     def test_property_complete_data_extraction(self, year, values):
-        """
-        Property: For any valid MetOffice format text file, the parser
-        should extract all present fields including year, month, and value data.
-        """
+        """Test that parser extracts all fields from valid MetOffice format files."""
         from weather_parser.parser import MetOfficeParser
         parser = MetOfficeParser()
         
@@ -416,8 +390,6 @@ class MetOfficeParserPropertyTests(HypothesisTestCase):
         months = [r['month'] for r in records]
         self.assertEqual(months, list(range(1, 13)))
     
-    # Feature: uk-weather-api, Property 3: Error Resilience
-    # Validates: Requirements 1.3
     @settings(max_examples=50, deadline=None)
     @given(
         valid_year=st.integers(min_value=1900, max_value=2050),
@@ -433,10 +405,7 @@ class MetOfficeParserPropertyTests(HypothesisTestCase):
         )
     )
     def test_property_error_resilience(self, valid_year, valid_values, malformed_lines):
-        """
-        Property: For any text file containing a mix of valid and malformed
-        data lines, the parser should successfully parse all valid lines.
-        """
+        """Test that parser handles malformed data gracefully and extracts valid lines."""
         from weather_parser.parser import MetOfficeParser
         parser = MetOfficeParser()
         
@@ -456,18 +425,13 @@ class MetOfficeParserPropertyTests(HypothesisTestCase):
         years = [r['year'] for r in records]
         self.assertIn(valid_year, years)
     
-    # Feature: uk-weather-api, Property 4: Multi-Parameter Support
-    # Validates: Requirements 1.5
     @settings(max_examples=50, deadline=None)
     @given(
         parameter_type=st.sampled_from(['Tmax', 'Tmin', 'Tmean', 'Sunshine', 'Rainfall']),
         region=st.sampled_from(['UK', 'England', 'Scotland', 'Wales', 'Northern Ireland'])
     )
     def test_property_multi_parameter_support(self, parameter_type, region):
-        """
-        Property: For any parameter type (Tmax, Tmin, Rainfall, Sunshine),
-        the parser should correctly parse data files for that parameter type.
-        """
+        """Test that parser correctly handles different parameter types."""
         from weather_parser.parser import MetOfficeParser
         parser = MetOfficeParser()
         

@@ -32,11 +32,7 @@ class WeatherRecordFilter(filters.FilterSet):
 
 
 class WeatherRecordViewSet(viewsets.ReadOnlyModelViewSet):
-    """
-    ViewSet for viewing weather records.
-    
-    Provides list and retrieve actions with filtering capabilities.
-    """
+    """API endpoint for viewing weather records."""
     
     queryset = WeatherRecord.objects.all()
     serializer_class = WeatherRecordSerializer
@@ -46,8 +42,7 @@ class WeatherRecordViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class DataSourceViewSet(viewsets.ModelViewSet):
-    """
-    ViewSet for managing data sources.
+    """API endpoint for managing data sources."""
     
     Provides CRUD operations for data sources.
     """

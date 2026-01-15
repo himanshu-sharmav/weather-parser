@@ -18,32 +18,16 @@ logger = logging.getLogger(__name__)
 
 
 class MetOfficeParser:
-    """
-    Parser for UK MetOffice weather data files.
-    
-    Handles fetching data from URLs and parsing the text format
-    into structured weather records.
-    """
+    """Parser for UK MetOffice weather data files."""
     
     def __init__(self, max_retries: int = 3, backoff_factor: float = 0.5):
-        """
-        Initialize the parser with retry configuration.
-        
-        Args:
-            max_retries: Maximum number of retry attempts for failed requests
-            backoff_factor: Backoff factor for exponential retry delay
-        """
+        """Initialize parser with retry configuration."""
         self.max_retries = max_retries
         self.backoff_factor = backoff_factor
         self._session = None
     
     def _get_session(self) -> requests.Session:
-        """
-        Get or create a requests session with retry logic.
-        
-        Returns:
-            Configured requests session
-        """
+        """Get or create a requests session with retry logic."""
         if self._session is None:
             self._session = requests.Session()
             
@@ -62,19 +46,7 @@ class MetOfficeParser:
         return self._session
     
     def fetch_data(self, url: str, timeout: int = 30) -> str:
-        """
-        Fetch raw text data from a URL with retry logic.
-        
-        Args:
-            url: URL of the data source
-            timeout: Request timeout in seconds
-        
-        Returns:
-            Raw text content from the URL
-        
-        Raises:
-            requests.RequestException: If fetching fails after all retries
-        """
+        """Fetch raw text data from URL with retry logic."""
         session = self._get_session()
         
         try:
@@ -90,14 +62,7 @@ class MetOfficeParser:
             raise
     
     def extract_metadata(self, content: str) -> Dict[str, str]:
-        """
-        Extract metadata (region and parameter) from file content.
-        
-        The UK MetOffice files typically have metadata in the first few lines
-        or can be inferred from the URL/filename.
-        
-        Args:
-            content: Raw text content
+        """Extract region and parameter metadata from file content."""
         
         Returns:
             Dictionary with 'region' and 'parameter_type' keys
