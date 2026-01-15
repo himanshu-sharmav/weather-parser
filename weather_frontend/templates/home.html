@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - UK Weather Data{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">UK Weather Data Visualization</h1>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Search Weather Data</h5>
+                <form method="GET" action="{% url 'visualization' %}" class="row g-3">
+                    <div class="col-md-3">
+                        <label for="region" class="form-label">Region</label>
+                        <select class="form-select" id="region" name="region">
+                            <option value="">All Regions</option>
+                            {% for region in regions %}
+                            <option value="{{ region }}">{{ region }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="parameter_type" class="form-label">Parameter</label>
+                        <select class="form-select" id="parameter_type" name="parameter_type">
+                            <option value="">All Parameters</option>
+                            {% for param in parameters %}
+                            <option value="{{ param }}">{{ param }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="year_min" class="form-label">Year From</label>
+                        <input type="number" class="form-control" id="year_min" name="year_min" placeholder="1884">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="year_max" class="form-label">Year To</label>
+                        <input type="number" class="form-control" id="year_max" name="year_max" placeholder="2024">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100">Search</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Records</h5>
+                        <p class="display-4">{{ total_records }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Available Regions</h5>
+                        <p class="display-4">{{ regions|length }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3>Quick Links</h3>
+            <div class="list-group">
+                <a href="/api/weather/" class="list-group-item list-group-item-action">
+                    View All Weather Records (API)
+                </a>
+                <a href="/api/regions/" class="list-group-item list-group-item-action">
+                    View Available Regions (API)
+                </a>
+                <a href="/api/parameters/" class="list-group-item list-group-item-action">
+                    View Available Parameters (API)
+                </a>
+                <a href="/admin/" class="list-group-item list-group-item-action">
+                    Admin Interface
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Visualization - UK Weather Data{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Weather Data Visualization</h1>
+        
+        <div class="mb-3">
+            <a href="{% url 'home' %}" class="btn btn-secondary">← Back to Home</a>
+        </div>
+
+        {% if records %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Data Chart</h5>
+                <canvas id="weatherChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Data Table (Showing {{ records|length }} records)</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Region</th>
+                                <th>Parameter</th>
+                                <th>Year</th>
+                                <th>Month</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td>{{ record.region }}</td>
+                                <td>{{ record.parameter_type }}</td>
+                                <td>{{ record.year }}</td>
+                                <td>{% if record.month == 0 %}Annual{% else %}{{ record.month }}{% endif %}</td>
+                                <td>{{ record.value|default:"N/A" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <h4 class="alert-heading">No Data Found</h4>
+            <p>No weather records match your search criteria. Try adjusting your filters.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if records %}
+<script>
+    const records = {{ records_json|safe }};
+    
+    // Prepare data for chart
+    const labels = records.map(r => `${r.year}-${r.month || 'Ann'}`);
+    const values = records.map(r => r.value);
+    
+    // Create chart
+    const ctx = document.getElementById('weatherChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Weather Data',
+                data: values,
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Weather Data Over Time'
+                },
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
